@@ -1,14 +1,20 @@
 import { fetchMetricsJob } from '../jobs/fetchMetrics.js';
 import { checkAlertsJob } from '../jobs/checkAlerts.js';
+import { checkSystemInfo } from './researchBitcoin.js';
 
-const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ONE_HOUR = 60 * 60 * 1000;
 
 export const serverSetup = async () => {
-  console.log('[BTC Sentinel] Server starting, scheduling metric fetch & alert check every 15 min');
+  console.log('[BTC Sentinel] Server starting, scheduling metric fetch & alert check every hour');
 
   // Run once on startup after a short delay
   setTimeout(async () => {
     try {
+      const apiOk = await checkSystemInfo();
+      if (!apiOk) {
+        console.warn('[BTC Sentinel] Research Bitcoin API not reachable, skipping initial fetch');
+        return;
+      }
       await fetchMetricsJob();
       await checkAlertsJob();
     } catch (e) {
@@ -16,13 +22,18 @@ export const serverSetup = async () => {
     }
   }, 5000);
 
-  // Then every 15 minutes
+  // Then every hour (API rate limit: 60/min, 1000/hour — we make 4 per run)
   setInterval(async () => {
     try {
+      const apiOk = await checkSystemInfo();
+      if (!apiOk) {
+        console.warn('[BTC Sentinel] Research Bitcoin API not reachable, skipping scheduled fetch');
+        return;
+      }
       await fetchMetricsJob();
       await checkAlertsJob();
     } catch (e) {
       console.error('[BTC Sentinel] Scheduled job error:', e);
     }
-  }, FIFTEEN_MINUTES);
+  }, ONE_HOUR);
 };

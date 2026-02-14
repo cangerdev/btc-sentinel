@@ -7,7 +7,6 @@ const METRICS = [
   { value: 'mvrv_zscore', label: 'MVRV Z-Score' },
   { value: 'nupl', label: 'NUPL' },
   { value: 'sopr', label: 'SOPR' },
-  { value: 'puell', label: 'Puell Multiple' },
 ];
 
 const CONDITIONS = [
@@ -114,10 +113,6 @@ export function AlertsPage() {
           <PresetButton
             label="📉 SOPR Bear"
             onClick={() => { setMetric('sopr'); setCondition('less_than'); setThreshold('1'); }}
-          />
-          <PresetButton
-            label="⛏️ Miner Capitulation"
-            onClick={() => { setMetric('puell'); setCondition('less_than'); setThreshold('0.5'); }}
           />
         </div>
       </div>
