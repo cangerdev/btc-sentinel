@@ -1,0 +1,110 @@
+app btcSentinelApp {
+  wasp: {
+    version: "^0.19.1"
+  },
+  title: "BTC Sentinel",
+  head: [
+    "<link rel='icon' href='/favicon.ico' />",
+  ],
+  auth: {
+    userEntity: User,
+    methods: {
+      email: {
+        fromField: {
+          name: "BTC Sentinel",
+          email: "alerts@btcsentinel.app"
+        },
+        userSignupFields: import { userSignupFields } from "@src/auth/email/userSignupFields",
+        emailVerification: {
+          clientRoute: EmailVerificationRoute,
+        },
+        passwordReset: {
+          clientRoute: PasswordResetRoute,
+        }
+      },
+    },
+    onAuthSucceededRedirectTo: "/",
+    onAuthFailedRedirectTo: "/login",
+  },
+  emailSender: {
+    provider: Dummy,
+    defaultFrom: {
+      name: "BTC Sentinel",
+      email: "alerts@btcsentinel.app"
+    }
+  },
+  client: {
+    rootComponent: import { App } from "@src/App",
+  },
+  server: {
+    setupFn: import { serverSetup } from "@src/server/setup"
+  }
+}
+
+// #region Auth Pages
+route LoginRoute { path: "/login", to: LoginPage }
+page LoginPage {
+  component: import { LoginPage } from "@src/auth/email/LoginPage"
+}
+
+route SignupRoute { path: "/signup", to: SignupPage }
+page SignupPage {
+  component: import { SignupPage } from "@src/auth/email/SignupPage"
+}
+
+route RequestPasswordResetRoute { path: "/request-password-reset", to: RequestPasswordResetPage }
+page RequestPasswordResetPage {
+  component: import { RequestPasswordResetPage } from "@src/auth/email/RequestPasswordResetPage",
+}
+
+route PasswordResetRoute { path: "/password-reset", to: PasswordResetPage }
+page PasswordResetPage {
+  component: import { PasswordResetPage } from "@src/auth/email/PasswordResetPage",
+}
+
+route EmailVerificationRoute { path: "/email-verification", to: EmailVerificationPage }
+page EmailVerificationPage {
+  component: import { EmailVerificationPage } from "@src/auth/email/EmailVerificationPage",
+}
+// #endregion Auth Pages
+
+// #region Dashboard
+route DashboardRoute { path: "/", to: DashboardPage }
+page DashboardPage {
+  authRequired: true,
+  component: import { DashboardPage } from "@src/dashboard/DashboardPage"
+}
+
+query getMetricSnapshots {
+  fn: import { getMetricSnapshots } from "@src/dashboard/queries",
+  entities: [MetricSnapshot]
+}
+// #endregion Dashboard
+
+// #region Alerts
+route AlertsRoute { path: "/alerts", to: AlertsPage }
+page AlertsPage {
+  authRequired: true,
+  component: import { AlertsPage } from "@src/alerts/AlertsPage"
+}
+
+query getAlerts {
+  fn: import { getAlerts } from "@src/alerts/queries",
+  entities: [Alert]
+}
+
+action createAlert {
+  fn: import { createAlert } from "@src/alerts/actions",
+  entities: [Alert]
+}
+
+action updateAlert {
+  fn: import { updateAlert } from "@src/alerts/actions",
+  entities: [Alert]
+}
+
+action deleteAlert {
+  fn: import { deleteAlert } from "@src/alerts/actions",
+  entities: [Alert]
+}
+// #endregion Alerts

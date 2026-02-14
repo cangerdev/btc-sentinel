@@ -1,0 +1,36 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id    String  @id @default(uuid())
+  alerts Alert[]
+}
+
+model Alert {
+  id             String    @id @default(uuid())
+  user           User      @relation(fields: [userId], references: [id])
+  userId         String
+  metric         String    // "mvrv", "mvrv_zscore", "nupl", "sopr", "puell", "price"
+  condition      String    // "crosses_above", "crosses_below", "greater_than", "less_than"
+  threshold      Float
+  enabled        Boolean   @default(true)
+  lastTriggered  DateTime?
+  cooldownHours  Int       @default(24)
+  createdAt      DateTime  @default(now())
+}
+
+model MetricSnapshot {
+  id        String   @id @default(uuid())
+  metric    String
+  value     Float
+  date      String
+  fetchedAt DateTime @default(now())
+
+  @@unique([metric, date])
+}

@@ -1,0 +1,5 @@
+.wasp/
+node_modules/
+.env.server
+*.db
+*.db-journal
