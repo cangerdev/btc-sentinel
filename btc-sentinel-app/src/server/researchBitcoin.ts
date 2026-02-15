@@ -99,3 +99,17 @@ function findNumericKey(obj: Record<string, any>, excludeKey?: string): string |
   }
   return undefined;
 }
+
+async function fetchPriceFromCoinGecko(): Promise<{ date: string; value: number }[]> {
+  const url = 'https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=365&interval=daily';
+  const { data } = await axios.get<{ prices: [number, number][] }>(url);
+
+  if (!data.prices || data.prices.length === 0) return [];
+
+  console.log(`[ResearchBitcoin] price: ${data.prices.length} daily points from CoinGecko`);
+
+  return data.prices.map(([ts, price]) => ({
+    date: new Date(ts).toISOString().slice(0, 10),
+    value: Math.round(price * 100) / 100,
+  }));
+}
